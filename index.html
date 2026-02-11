@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copic Marker Color Chart - CSS Simulation</title>
+    <style>
+        :root {
+            /* --- 視覺參數 --- */
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --card-radius: 6px;
+            --card-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            --card-shadow-hover: 0 8px 15px rgba(0,0,0,0.1);
+            
+            /* 色票高度比例 (寬度隨 Grid 變動，高度固定比例) */
+            --swatch-ratio: 16 / 9; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        p {
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 24px;
+            font-size: 16px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        #searchInput:focus {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+
+        /* --- Grid Layout --- */
+        .color-grid {
+            display: grid;
+            /* RWD 設定: 最小寬度 100px，自動填滿 */
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 16px;
+        }
+
+        /* --- Card Component --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: default;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        /* 純 CSS 顏色區塊 */
+        .swatch {
+            width: 100%;
+            aspect-ratio: var(--swatch-ratio);
+            background-color: #eee; /* 預設底色 */
+            position: relative;
+        }
+
+        .info {
+            padding: 12px 8px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .color-id {
+            font-size: 1.1em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #333;
+            display: block;
+        }
+
+        .no-result {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--text-sub);
+            font-size: 1.1em;
+        }
+
+        /* --- Mobile Optimization --- */
+        @media (max-width: 600px) {
+            .color-grid {
+                grid-template-columns: repeat(3, 1fr); /* 手機強制 3 列 */
+                gap: 10px;
+            }
+            .info { padding: 8px 4px; }
+            .color-id { font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Copic Markers</h1>
+        <p>Standard Color Chart (Simulated)</p>
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="Search Code (e.g., R29, B00)...">
+        </div>
+    </header>
+
+    <main id="gridContainer" class="color-grid">
+        </main>
+</div>
+
+<script>
+    /**
+     * Color Data Source
+     * 模擬圖片中的色票與近似 Hex 值
+     */
+/**
+ * Copic Marker 144-Color Chart Data
+ * Complete dataset based on the uploaded image row by row.
+ */
+const colorData = [
+    // --- Row 1 ---
+    { id: 'BV00', hex: '#e2deed' }, { id: 'BV08', hex: '#8F6C9F' }, { id: 'V04', hex: '#E896C2' }, { id: 'V06', hex: '#ce97c5' },
+    { id: 'V09', hex: '#8C4B82' }, { id: 'RV04', hex: '#F38FB2' }, { id: 'RV06', hex: '#EB6EA5' }, { id: 'RV09', hex: '#df72ad' },
+    { id: 'RV11', hex: '#fdd6de' }, { id: 'RV14', hex: '#f196b7' }, { id: 'RV17', hex: '#d77eb2' }, { id: 'RV19', hex: '#d77eb2' },
+
+    // --- Row 2 ---
+    { id: 'RV29', hex: '#eb487e' }, { id: 'R02', hex: '#fbd5c3' }, { id: 'R08', hex: '#ed6952' }, { id: 'R17', hex: '#f1886a' },
+    { id: 'R20', hex: '#fad7d3' }, { id: 'R27', hex: '#eb5260' }, { id: 'R29', hex: '#e51a4a' }, { id: 'R32', hex: '#f9c1bd' },
+    { id: 'R35', hex: '#ee7484' }, { id: 'R37', hex: '#e16e73' }, { id: 'YR00', hex: '#fad6bd' }, { id: 'YR04', hex: '#fcc469' },
+
+    // --- Row 3 ---
+    { id: 'YR07', hex: '#ee7238' }, { id: 'YR09', hex: '#e85821' }, { id: 'YR14', hex: '#facc52' }, { id: 'YR18', hex: '#ee6b3a' },
+    { id: 'YR23', hex: '#ebce8d' }, { id: 'YR24', hex: '#efd161' }, { id: 'Y00', hex: '#fffde1' }, { id: 'Y02', hex: '#f4f397' },
+    { id: 'Y06', hex: '#fdf56d' }, { id: 'Y11', hex: '#fdfbce' }, { id: 'Y13', hex: '#fcf7b0' }, { id: 'Y15', hex: '#fcea6e' },
+
+    // --- Row 4 ---
+    { id: 'Y17', hex: '#fce454' }, { id: 'Y21', hex: '#feeec1' }, { id: 'Y26', hex: '#f0dd68' }, { id: 'YG01', hex: '#e6efc5' },
+    { id: 'YG03', hex: '#e0eca9' }, { id: 'YG13', hex: '#d3e39e' }, { id: 'YG17', hex: '#77be56' }, { id: 'YG23', hex: '#eaed92' },
+    { id: 'YG91', hex: '#d9d6b0' }, { id: 'YG95', hex: '#cac861' }, { id: 'YG97', hex: '#948f04' }, { id: 'YG99', hex: '#4e6a11' },
+
+    // --- Row 5 ---
+    { id: 'G02', hex: '#4e6a11' }, { id: 'G07', hex: '#7fc27a' }, { id: 'G16', hex: '#65be9d' }, { id: 'G17', hex: '#19b180' },
+    { id: 'G21', hex: '#c5e3ce' }, { id: 'G28', hex: '#159061' }, { id: 'G29', hex: '#1c7b5b' }, { id: 'G99', hex: '#5f7e39' },
+    { id: 'BG02', hex: '#c7e8eb' }, { id: 'BG05', hex: '#84d1e6' }, { id: 'BG09', hex: '#08accb' }, { id: 'BG10', hex: '#e1f0f1' },
+
+    // --- Row 6 ---
+    { id: 'BG13', hex: '#c6e5e8' }, { id: 'BG15', hex: '#9fdad1' }, { id: 'BG18', hex: '#3abaae' }, { id: 'BG99', hex: '#709b88' },
+    { id: 'B00', hex: '#e2f4f8' }, { id: 'B01', hex: '#d8ecf2' }, { id: 'B02', hex: '#b6e1f0' }, { id: 'B04', hex: '#76cee8' },
+    { id: 'B05', hex: '#43c3ea' }, { id: 'B06', hex: '#04b0ea' }, { id: 'B14', hex: '#6fcfef' }, { id: 'B23', hex: '#95c2eb' },
+
+    // --- Row 7 ---
+    { id: 'B26', hex: '#6ab2e2' }, { id: 'B29', hex: '#0676c1' }, { id: 'B32', hex: '#e2f0f4' }, { id: 'B34', hex: '#86c0ed' },
+    { id: 'B37', hex: '#156fa9' }, { id: 'B39', hex: '#3063ac' }, { id: 'E04', hex: '#e1bdc3' }, { id: 'E07', hex: '#c9826a' },
+    { id: 'E09', hex: '#d66b51' }, { id: 'E11', hex: '#fbead8' }, { id: 'E13', hex: '#e6c8b2' }, { id: 'E15', hex: '#f8bc8b' },
+
+    // --- Row 8 ---
+    { id: 'E19', hex: '#be5437' }, { id: 'E25', hex: '#d0a583' }, { id: 'E27', hex: '#957566' }, { id: 'E29', hex: '#864635' },
+    { id: 'E31', hex: '#f3e4ce' }, { id: 'E33', hex: '#f3d2b2' }, { id: 'E34', hex: '#eecba5' }, { id: 'E37', hex: '#c9915b' },
+    { id: 'E40', hex: '#f4ebdf' }, { id: 'E44', hex: '#c5b8aa' }, { id: 'E49', hex: '#624d3e' }, { id: 'C-0', hex: '#e7ecf2' },
+
+    // --- Row 9 (Cool Grays) ---
+    { id: 'C-1', hex: '#dae1e8' }, { id: 'C-2', hex: '#cdd6d8' }, { id: 'C-3', hex: '#c0cbd4' }, { id: 'C-4', hex: '#a8b4bf' },
+    { id: 'C-5', hex: '#929fad' }, { id: 'C-6', hex: '#7e8b98' }, { id: 'C-7', hex: '#637079' }, { id: 'C-8', hex: '#545d66' },
+    { id: 'C-9', hex: '#545d66' }, { id: 'C10', hex: '#20292f' }, { id: 'N-0', hex: '#ecedef' }, { id: 'N-1', hex: '#e3e3e5' },
+
+    // --- Row 10 (Neutral Grays & Toner Grays) ---
+    { id: 'N-2', hex: '#e3e3e5' }, { id: 'N-3', hex: '#d1d2d3' }, { id: 'N-4', hex: '#babebf' }, { id: 'N-5', hex: '#a7aaae' },
+    { id: 'N-6', hex: '#95969a' }, { id: 'N-7', hex: '#77787e' }, { id: 'N-8', hex: '#636366' }, { id: 'N-9', hex: '#4c4c4e' },
+    { id: 'N-10', hex: '#313032' }, { id: 'T-0', hex: '#ecedef' }, { id: 'T-1', hex: '#eaeaec' }, { id: 'T-2', hex: '#e0e0de' },
+
+    // --- Row 11 (Toner Grays & Warm Grays) ---
+    { id: 'T-3', hex: '#d3d3cc' }, { id: 'T-4', hex: '#beb9b9' }, { id: 'T-5', hex: '#a7a8a4' }, { id: 'T-6', hex: '#949492' },
+    { id: 'T-7', hex: '#747572' }, { id: 'T-8', hex: '#636260' }, { id: 'T-9', hex: '#4b494a' }, { id: 'T-10', hex: '#312d2b' },
+    { id: 'W-0', hex: '#f3f2ea' }, { id: 'W-1', hex: '#eae5e0' }, { id: 'W-2', hex: '#e7e8e4' }, { id: 'W-3', hex: '#d1d2cd' },
+
+    // --- Row 12 (Warm Grays & Blacks) ---
+    { id: 'W-4', hex: '#bbbeb7' }, { id: 'W-5', hex: '#a9a8a3' }, { id: 'W-6', hex: '#959490' }, { id: 'W-7', hex: '#767973' },
+    { id: 'W-8', hex: '#61645f' }, { id: 'W-9', hex: '#4b4b49' }, { id: 'W-10', hex: '#302d2b' }, 
+    { id: '0', hex: '#FFFFFF' }, { id: '0', hex: '#FFFFFF' }, // Colorless Blender (Repeated in image)
+    { id: '100', hex: '#312c29' }, { id: '100', hex: '#312a2d' }, // Black (Repeated in image)
+    { id: '110', hex: '#211d1e' } // Special Black
+];
+
+    const gridContainer = document.getElementById('gridContainer');
+    const searchInput = document.getElementById('searchInput');
+
+    /**
+     * Render the color grid
+     * @param {Array} data - Array of color objects
+     */
+    const renderList = (data) => {
+        // Safe check for DOM element
+        if (!gridContainer) return;
+
+        gridContainer.innerHTML = '';
+
+        if (data.length === 0) {
+            gridContainer.innerHTML = '<div class="no-result">No color found.</div>';
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        data.forEach(color => {
+            const card = document.createElement('article');
+            card.className = 'card';
+            
+            // 安全性處理：避免 XSS (雖然這裡數據是靜態的，但養成好習慣)
+            const safeId = color.id.replace(/[^a-zA-Z0-9-]/g, '');
+            const safeHex = color.hex; // 在真實應用中也應驗證 Hex 格式
+
+            card.innerHTML = `
+                <div class="swatch" style="background-color: ${safeHex};" title="${safeId}"></div>
+                <div class="info">
+                    <span class="color-id">${safeId}</span>
+                </div>
+            `;
+            fragment.appendChild(card);
+        });
+
+        gridContainer.appendChild(fragment);
+    };
+
+    /**
+     * Handle Search Input
+     */
+    const handleSearch = (e) => {
+        const query = e.target.value.toUpperCase().trim();
+        
+        // Filter logic
+        const filtered = colorData.filter(item => item.id.includes(query));
+        renderList(filtered);
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        renderList(colorData);
+        if(searchInput) {
+            searchInput.addEventListener('input', handleSearch);
+        }
+    });
+</script>
+
+</body>
+</html>
